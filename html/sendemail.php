@@ -25,18 +25,24 @@ function respond($ok, $error = null, $code = 200)
 }
 
 // strip line breaks and control characters from single-line fields (prevents header injection)
+// cut text to a maximum length (works even if the mbstring extension is missing)
+function cut($value, $max)
+{
+    return function_exists("mb_substr") ? mb_substr($value, 0, $max, "UTF-8") : substr($value, 0, $max);
+}
+
 function clean_line($value, $max = 150)
 {
     $value = is_string($value) ? $value : "";
-    $value = preg_replace('/[\r\n\t\x00-\x1F\x7F]+/u', " ", $value);
-    return mb_substr(trim($value), 0, $max);
+    $value = preg_replace('/[\r\n\t\x00-\x1F\x7F]+/', " ", $value);
+    return cut(trim($value), $max);
 }
 
 function clean_text($value, $max = 3000)
 {
     $value = is_string($value) ? $value : "";
-    $value = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/u', "", $value);
-    return mb_substr(trim($value), 0, $max);
+    $value = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/', "", $value);
+    return cut(trim($value), $max);
 }
 
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
@@ -99,9 +105,16 @@ if ($email !== "") {
     $headers[] = "Reply-To: " . $email;
 }
 
-$sent = @mail($MAIL_TO, $subject, $body, implode("\r\n", $headers), "-f" . $MAIL_FROM);
+$headerText = implode("\r\n", $headers);
+$sent = @mail($MAIL_TO, $subject, $body, $headerText, "-f" . $MAIL_FROM);
+if (!$sent) {
+    // some hosts refuse the -f sender option; try again without it
+    $sent = @mail($MAIL_TO, $subject, $body, $headerText);
+}
 
 if (!$sent) {
+    $err = error_get_last();
+    error_log("ARA contact form: mail() failed" . ($err ? " - " . $err["message"] : ""));
     respond(false, "Sorry, your message didn't go through. Please call or WhatsApp us instead.", 500);
 }
 respond(true);

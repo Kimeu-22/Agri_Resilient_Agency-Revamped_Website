@@ -1,77 +1,107 @@
 <?php
 /* --------------------------------------------------------------------------
+ * Agri-Resilient Agency - website enquiry form handler
  *
- * file           : sendmail.php
- * Desc           : Sendmail Contact Form
- * Version        : 1.1
- * Date           : 11/13/2020
- * Author         : Imam Firmansyah
- * Author URI     : http://imamfirmansyah.com
- * Email          : imamfirmansyah27@gmail.com
+ * Receives the "Book a site visit" / contact forms and emails them to ARA.
+ * Works with PHP mail() on Truehost cPanel hosting.
  *
- * Copyright 2020. All Rights Reserved.
+ * For best delivery, create the mailbox below (noreply@agri-resilient.africa)
+ * in cPanel > Email Accounts, so the "From" address exists on this domain.
  * -------------------------------------------------------------------------- */
 
-/* ==========================================================================
-    Variables you can change
-========================================================================== */
+$MAIL_TO   = "agrisilient89@gmail.com";
+$MAIL_FROM = "noreply@agri-resilient.africa";
+$SITE_NAME = "Agri-Resilient Agency website";
+date_default_timezone_set("Africa/Nairobi");
 
-// Enter your mail addres here
-$mailfrom = "noreply@foundstrap.com";
-$mailto = "foundstrap@gmail.com";
-$replyto = $mailto;
+header("Content-Type: application/json; charset=utf-8");
+header("X-Content-Type-Options: nosniff");
 
-$name = ucwords($_POST["name"]);
-$subject = $_POST["subject"]; // Enter the subject here.
-$email = $_POST["email"];
-$message = $_POST["message"];
-$email_message = "";
-
-if (strlen($name) < 1) {
-    echo "email_error : unknown name";
-} elseif (strlen($email) < 1) {
-    echo "email_error  : unknown email";
-} elseif (!preg_match("/^([a-z0-9\+_\-]+)(\.[a-z0-9\+_\-]+)*@([a-z0-9\-]+\.)+[a-z]{2,6}$/ix", $email)) {
-    echo "email_error : unknown email format";
-} elseif (strlen($message) < 1) {
-    echo "email_error : unknown email message";
-} else {
-    // NOW SEND THE ENQUIRY
-    $email_message .= "From : " . $name . " <" . $email . ">\r\n";
-    $email_message .= "Subject : " . $subject . "\r\n";
-    $email_message .= "Message : " . $message . "\r\n";
-    $email_message .= "-- \r\n";
-    $email_message .= "This e-mail was sent from a contact form on Zengarden - HTML Contact Form (https://themedemo.foundstrap.com/zengarden)";
-
-    // To send HTML mail, the Content-type header must be set
-    $headers = "MIME-Version: 1.0" . "\r\n";
-    $headers .= "Content-Type: text/plain; charset=utf-8" . "\r\n";
-
-    // Additional headers
-    $headers .= "From: Foundstrap <" . $mailfrom . ">" . "\r\n";
-    $headers .= "Reply-To: " . $name . " <" . $email . ">" . "\r\n";
-    $headers .= "X-Mailer: PHP/" . phpversion();
-
-    // to zengarden
-    mail($mailto, "[Zengarden] Contact Form - " . $subject, $email_message, $headers);
-
-    /* ------------------------------------------------------------------------------------------------ */
-    // to sender
-
-    // To send HTML mail, the Content-type header must be set
-    $headers_sender = "MIME-Version: 1.0" . "\r\n";
-    $headers_sender .= "Content-Type: text/plain; charset=utf-8" . "\r\n";
-
-    // Additional headers
-    $headers_sender .= "From: Foundstrap <" . $mailfrom . ">" . "\r\n";
-    $headers_sender .= "Reply-To: Zengarden <" . $replyto . ">" . "\r\n";
-    $headers_sender .= "X-Mailer: PHP/" . phpversion();
-
-    $email_message_sender = "Hi " . $name . ",\r\n";
-    $email_message_sender .= "Thank you for reaching us, we will reply back to you ASAP\r\n";
-    $email_message_sender .= "-- \r\n";
-    $email_message_sender .= "This e-mail was sent from a contact form on Zengarden (https://themedemo.foundstrap.com/zengarden)";
-
-    mail($email, "[Zengarden] Contact Form - " . $subject, $email_message_sender, $headers_sender);
+function respond($ok, $error = null, $code = 200)
+{
+    http_response_code($code);
+    echo json_encode($error ? ["ok" => $ok, "error" => $error] : ["ok" => $ok]);
+    exit;
 }
-?>
+
+// strip line breaks and control characters from single-line fields (prevents header injection)
+function clean_line($value, $max = 150)
+{
+    $value = is_string($value) ? $value : "";
+    $value = preg_replace('/[\r\n\t\x00-\x1F\x7F]+/u', " ", $value);
+    return mb_substr(trim($value), 0, $max);
+}
+
+function clean_text($value, $max = 3000)
+{
+    $value = is_string($value) ? $value : "";
+    $value = preg_replace('/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]+/u', "", $value);
+    return mb_substr(trim($value), 0, $max);
+}
+
+if ($_SERVER["REQUEST_METHOD"] !== "POST") {
+    respond(false, "Method not allowed.", 405);
+}
+
+// honeypot: real people never fill this hidden field
+if (!empty($_POST["website"])) {
+    respond(true);
+}
+
+$form         = clean_line($_POST["form"] ?? "Website enquiry", 60);
+$name         = clean_line($_POST["name"] ?? "", 80);
+$phone        = clean_line($_POST["phone"] ?? "", 40);
+$email        = clean_line($_POST["email"] ?? "", 120);
+$organisation = clean_line($_POST["organisation"] ?? "", 120);
+$service      = clean_line($_POST["service"] ?? "", 80);
+$location     = clean_line($_POST["location"] ?? "", 80);
+$message      = clean_text($_POST["message"] ?? "");
+
+if ($name === "" || $phone === "") {
+    respond(false, "Please fill in your name and phone number.", 422);
+}
+if (!preg_match('/^[0-9+()\-\s]{7,20}$/', $phone)) {
+    respond(false, "Please check your phone number.", 422);
+}
+if ($email !== "" && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    respond(false, "Please check your email address.", 422);
+}
+
+$lines = [
+    "New enquiry from the ARA website",
+    "Form: $form",
+    "",
+    "Name: $name",
+    "Phone: $phone",
+    "Email: " . ($email ?: "-"),
+    "School / farm / organisation: " . ($organisation ?: "-"),
+    "Interested in: " . ($service ?: "-"),
+    "Location: " . ($location ?: "-"),
+    "",
+    "Message:",
+    $message ?: "-",
+    "",
+    "--",
+    "Sent " . date("D j M Y, H:i") . " from " . ($_SERVER["HTTP_HOST"] ?? "the website"),
+];
+$body = implode("\r\n", $lines);
+
+$subjectText = "Website enquiry: " . ($service ?: $form) . " - " . $name;
+$subject = "=?UTF-8?B?" . base64_encode($subjectText) . "?=";
+
+$headers = [
+    "MIME-Version: 1.0",
+    "Content-Type: text/plain; charset=utf-8",
+    "From: " . $SITE_NAME . " <" . $MAIL_FROM . ">",
+    "X-Mailer: PHP/" . phpversion(),
+];
+if ($email !== "") {
+    $headers[] = "Reply-To: " . $email;
+}
+
+$sent = @mail($MAIL_TO, $subject, $body, implode("\r\n", $headers), "-f" . $MAIL_FROM);
+
+if (!$sent) {
+    respond(false, "Sorry, your message didn't go through. Please call or WhatsApp us instead.", 500);
+}
+respond(true);

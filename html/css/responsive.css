@@ -141,7 +141,7 @@
     .me-menu > li > a.highlighted,
     .me-menu > li > a.current {
         border-bottom: 0;
-        color: #87ba45;
+        color: #008000;
     }
 
     .me-menu a span.sub-arrow {
@@ -202,7 +202,7 @@
 
     /* header version 2 */
     #header.header-version2 .menu-trigger {
-        color: #87ba45;
+        color: #008000;
     }
     #header.header-version2 .me-menu,
     #header.header-version2 .me-menu li,
@@ -214,7 +214,7 @@
     #header.header-version2 .me-menu > li > a.active,
     #header.header-version2 .me-menu > li > a.highlighted,
     #header.header-version2 .me-menu > li > a.current {
-        color: #87ba45;
+        color: #008000;
     }
     #header.header-version2 .mega-menu-title {
         color: #525252;

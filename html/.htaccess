@@ -1,0 +1,47 @@
+# Agri-Resilient Agency - Apache settings for Truehost (cPanel)
+
+# Custom 404 page
+ErrorDocument 404 /404.html
+
+# Always use https and the bare domain (agri-resilient.africa)
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+    RewriteCond %{HTTPS} off [OR]
+    RewriteCond %{HTTP_HOST} ^www\. [NC]
+    RewriteRule ^ https://agri-resilient.africa%{REQUEST_URI} [L,R=301]
+
+    # Old addresses from the previous site
+    RewriteRule ^about-us/?$ /about-us.html [L,R=301]
+    RewriteRule ^services/?$ /services.html [L,R=301]
+    RewriteRule ^contact-us/?$ /contact.html [L,R=301]
+    RewriteRule ^photoworks/?$ /gallery.html [L,R=301]
+    RewriteRule ^videoworks/?$ /gallery.html [L,R=301]
+</IfModule>
+
+# Don't list folder contents
+Options -Indexes
+
+# Compress text files
+<IfModule mod_deflate.c>
+    AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript application/json image/svg+xml
+</IfModule>
+
+# Cache images, fonts, css and js in the browser
+<IfModule mod_expires.c>
+    ExpiresActive On
+    ExpiresByType image/jpeg "access plus 1 month"
+    ExpiresByType image/png "access plus 1 month"
+    ExpiresByType image/x-icon "access plus 1 month"
+    ExpiresByType font/woff2 "access plus 1 year"
+    ExpiresByType application/font-woff "access plus 1 year"
+    ExpiresByType text/css "access plus 1 week"
+    ExpiresByType application/javascript "access plus 1 week"
+    ExpiresByType text/html "access plus 0 seconds"
+</IfModule>
+
+# Basic security headers
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+    Header set Referrer-Policy "strict-origin-when-cross-origin"
+    Header set X-Frame-Options "SAMEORIGIN"
+</IfModule>

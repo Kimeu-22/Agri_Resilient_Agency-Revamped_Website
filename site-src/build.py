@@ -30,6 +30,8 @@ SITE = {
     "phone2_intl": "+254799569395",
     "phone3": "0106 801 640",
     "phone3_intl": "+254106801640",
+    "phone4": "0743 094 507",
+    "phone4_intl": "+254743094507",
     "whatsapp": "254720107137",
     "email": "agrisilient89@gmail.com",
     "facebook": "https://www.facebook.com/profile.php?id=61555764148696",

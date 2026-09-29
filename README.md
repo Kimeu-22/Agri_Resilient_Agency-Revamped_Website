@@ -22,13 +22,24 @@ Don't edit the `.html` files in `html/` directly; the next build will overwrite 
 
 ## Contact form
 
-`html/sendemail.php` emails enquiries to agrisilient89@gmail.com using PHP `mail()`.
-For reliable delivery, create the mailbox `noreply@agri-resilient.africa` in cPanel → Email Accounts.
+`html/sendemail.php` emails enquiries to agrisilient89@gmail.com. Truehost disables PHP `mail()`, so the script
+logs in to the `noreply@agri-resilient.africa` mailbox over SMTP. The mailbox password lives in
+`/home/iiaalbeg/ara-mail-config.php` (outside `public_html`, never committed):
+
+```php
+<?php
+return [
+    "password" => "the-noreply-mailbox-password",
+];
+```
+
+If you change the mailbox password in cPanel, update this file too. Failures are logged to `public_html/error_log`
+as lines starting with "ARA contact form:".
 
 ## Deploying to Truehost
 
 1. cPanel → File Manager → `public_html` → back up or remove the old site files.
 2. Upload `ara-website.zip` (the contents of `html/`) and Extract. Make sure `.htaccess` is included (enable "Show hidden files").
 3. cPanel → SSL/TLS Status → run AutoSSL so https works.
-4. If the domain's DNS currently points to Firebase, change the A record back to the Truehost server IP
-   (cPanel → Zone Editor, or the Truehost client area → Domains → Manage DNS).
+4. DNS already points to this hosting (Truehost nameservers), so no DNS change is needed.
+5. Leave `discoverKenya/`, `cgi-bin/` and `.well-known/` in `public_html` untouched.

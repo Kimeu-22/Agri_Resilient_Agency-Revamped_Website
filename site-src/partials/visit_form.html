@@ -1,0 +1,53 @@
+                        <form class="ara-form row" action="sendemail.php" method="post" novalidate>
+                            <input type="hidden" name="form" value="{{form_name}}" />
+                            <div class="ara-hp" aria-hidden="true">
+                                <label>Leave this empty <input type="text" name="website" tabindex="-1" autocomplete="off" /></label>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="sr-only" for="{{form_id}}-name">Full name</label>
+                                    <input type="text" name="name" id="{{form_id}}-name" class="form-control" placeholder="Full name *" required />
+                                </div>
+                                <div class="form-group">
+                                    <label class="sr-only" for="{{form_id}}-phone">Phone</label>
+                                    <input type="tel" name="phone" id="{{form_id}}-phone" class="form-control" placeholder="Phone number *" required />
+                                </div>
+                                <div class="form-group">
+                                    <label class="sr-only" for="{{form_id}}-email">Email</label>
+                                    <input type="email" name="email" id="{{form_id}}-email" class="form-control" placeholder="Email address" />
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="form-group">
+                                    <label class="sr-only" for="{{form_id}}-org">School, farm or organisation</label>
+                                    <input type="text" name="organisation" id="{{form_id}}-org" class="form-control" placeholder="School, farm or organisation" />
+                                </div>
+                                <div class="form-group">
+                                    <label class="sr-only" for="{{form_id}}-service">What are you interested in?</label>
+                                    <select name="service" id="{{form_id}}-service" class="custom-select form-control">
+                                        <option value="">What are you interested in?</option>
+                                        <option>Food garden for a school</option>
+                                        <option>Cone gardens</option>
+                                        <option>Moist bed gardens</option>
+                                        <option>Zai pits</option>
+                                        <option>Farmer training</option>
+                                        <option>Sat2Farm precision farming</option>
+                                        <option>Organic farming advice</option>
+                                        <option>Partnership (NGO / county)</option>
+                                        <option>Something else</option>
+                                    </select>
+                                </div>
+                                <div class="form-group">
+                                    <label class="sr-only" for="{{form_id}}-location">Location</label>
+                                    <input type="text" name="location" id="{{form_id}}-location" class="form-control" placeholder="Location (county / town)" />
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="form-group">
+                                    <label class="sr-only" for="{{form_id}}-message">Message</label>
+                                    <textarea rows="3" name="message" id="{{form_id}}-message" class="form-control" placeholder="Tell us a little about your space and what you'd like to grow"></textarea>
+                                </div>
+                                <button type="submit" class="btn btn-default btn-block">{{form_button}}</button>
+                                <div class="ara-form-status" role="status" aria-live="polite"></div>
+                            </div>
+                        </form>
